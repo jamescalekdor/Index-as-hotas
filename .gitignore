@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+dist/
+redist/*.exe
+*.user
+*.suo
+config.json
+config.json.tmp
+config.json.bad
