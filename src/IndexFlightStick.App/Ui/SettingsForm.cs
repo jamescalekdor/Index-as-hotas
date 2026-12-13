@@ -8,17 +8,17 @@ sealed class SettingsForm : Form
     readonly ConfigStore _store;
     readonly System.Windows.Forms.Timer _saveTimer;
     readonly System.Windows.Forms.Timer _liveTimer;
-    readonly ComboBox[] _axisSource = new ComboBox[8];
-    readonly CheckBox[] _axisInvert = new CheckBox[8];
-    readonly NumericUpDown[] _axisDead = new NumericUpDown[8];
-    readonly NumericUpDown[] _axisCurve = new NumericUpDown[8];
-    readonly CheckBox[] _axisUni = new CheckBox[8];
-    readonly NumericUpDown[] _axisRange = new NumericUpDown[8];
-    readonly NumericUpDown[] _axisMin = new NumericUpDown[8];
-    readonly NumericUpDown[] _axisMax = new NumericUpDown[8];
+    readonly ComboBox[] _axisSource = new ComboBox[OutputState.Count];
+    readonly CheckBox[] _axisInvert = new CheckBox[OutputState.Count];
+    readonly NumericUpDown[] _axisDead = new NumericUpDown[OutputState.Count];
+    readonly NumericUpDown[] _axisCurve = new NumericUpDown[OutputState.Count];
+    readonly CheckBox[] _axisUni = new CheckBox[OutputState.Count];
+    readonly NumericUpDown[] _axisRange = new NumericUpDown[OutputState.Count];
+    readonly NumericUpDown[] _axisMin = new NumericUpDown[OutputState.Count];
+    readonly NumericUpDown[] _axisMax = new NumericUpDown[OutputState.Count];
     readonly ComboBox[] _buttonSource = new ComboBox[16];
-    readonly AxisMeter[] _meters = new AxisMeter[8];
-    readonly Label[] _meterValue = new Label[8];
+    readonly AxisMeter[] _meters = new AxisMeter[OutputState.Count];
+    readonly Label[] _meterValue = new Label[OutputState.Count];
     readonly Label[] _lamps = new Label[16];
     readonly ComboBox _stickHand = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
     readonly ComboBox _hat = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
@@ -132,7 +132,7 @@ sealed class SettingsForm : Form
         layout.Controls.Add(_resetRow);
         layout.Controls.Add(utilities);
         layout.Controls.Add(Bold("Axes"));
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             var row = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0, 2, 0, 2) };
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70));
@@ -182,7 +182,7 @@ sealed class SettingsForm : Form
         var table = new TableLayoutPanel
         {
             ColumnCount = 9,
-            RowCount = 9,
+            RowCount = OutputState.Count + 1,
             AutoSize = true,
             Dock = DockStyle.Top,
         };
@@ -193,7 +193,7 @@ sealed class SettingsForm : Form
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         }
 
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             table.Controls.Add(new Label { Text = SourceNames.AxisLetter((VirtualAxis)i), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 8, 0) }, 0, i + 1);
             _axisSource[i] = SourceCombo<ControlSource>(SourceNames.Axis);
@@ -406,7 +406,7 @@ sealed class SettingsForm : Form
         _grip.ValueChanged += (_, _) => Touch();
         _device.ValueChanged += (_, _) => Touch();
         _poll.ValueChanged += (_, _) => Touch();
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             _axisSource[i].SelectedIndexChanged += (_, _) =>
             {
@@ -532,7 +532,7 @@ sealed class SettingsForm : Form
 
     int StickAxisIndex(ControlSource source)
     {
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             if (Read(_axisSource[i], ControlSource.None) == source)
                 return i;
@@ -556,7 +556,7 @@ sealed class SettingsForm : Form
         Select(_hat, config.Hat);
 
         var axes = config.Axes ?? AppConfig.DefaultAxes();
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             var binding = axes.FirstOrDefault(axis => axis.Axis == (VirtualAxis)i) ?? new AxisBinding { Axis = (VirtualAxis)i };
             Select(_axisSource[i], binding.Source);
@@ -610,7 +610,7 @@ sealed class SettingsForm : Form
             Buttons = new List<ButtonBinding>(),
             FaceButtons = new List<FaceBinding>(),
         };
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             config.Axes.Add(new AxisBinding
             {
@@ -744,7 +744,7 @@ sealed class SettingsForm : Form
             : "    Throttle: not connected";
         SetText(_hands, hands);
         SetText(_path, $"Input: {snap.InputPath}. Controllers seen: {snap.Controllers}. Hat: {HatMath.Label(output.HatHundredths)}.");
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             if (Math.Abs(_meters[i].Value - output.Axes[i]) > 0.001 || _meters[i].Unipolar != output.Unipolar[i])
             {
@@ -834,7 +834,7 @@ sealed class SettingsForm : Form
             "5. Reboot if the installer asks.\r\n\r\n" +
             "Then open Configure vJoy:\r\n" +
             "6. Select device 1.\r\n" +
-            "7. Check X, Y, Z, Rx, Ry, Rz, Slider, and Dial.\r\n" +
+            "7. Check X, Y, Z, Rx, Ry, Rz, Slider, Dial, and Wheel.\r\n" +
             "8. Set the button count to 16.\r\n" +
             "9. Set continuous POV hats to 1.\r\n" +
             "10. Click Apply.\r\n\r\n" +

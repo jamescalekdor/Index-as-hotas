@@ -13,9 +13,10 @@ sealed class VJoyDevice : IDisposable
     const uint HidRz = 0x35;
     const uint HidSl0 = 0x36;
     const uint HidSl1 = 0x37;
+    const uint HidWhl = 0x38;
 
-    readonly bool[] _axisPresent = new bool[8];
-    readonly int[] _axisMax = new int[8];
+    readonly bool[] _axisPresent = new bool[OutputState.Count];
+    readonly int[] _axisMax = new int[OutputState.Count];
     int _buttons;
     int _hats;
     uint _owned;
@@ -100,7 +101,7 @@ sealed class VJoyDevice : IDisposable
             return;
         try
         {
-            for (var i = 0; i < 8; i++)
+            for (var i = 0; i < OutputState.Count; i++)
             {
                 if (!_axisPresent[i])
                     continue;
@@ -131,7 +132,7 @@ sealed class VJoyDevice : IDisposable
     void CacheCaps()
     {
         var missing = new List<string>();
-        for (var i = 0; i < 8; i++)
+        for (var i = 0; i < OutputState.Count; i++)
         {
             uint hid = Hid(i);
             _axisPresent[i] = VJoyNative.AxisExists(_owned, hid);
@@ -206,7 +207,8 @@ sealed class VJoyDevice : IDisposable
         4 => HidRy,
         5 => HidRz,
         6 => HidSl0,
-        _ => HidSl1,
+        7 => HidSl1,
+        _ => HidWhl,
     };
 
     static class VJoyNative

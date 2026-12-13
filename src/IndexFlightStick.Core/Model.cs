@@ -16,6 +16,7 @@ public enum VirtualAxis
     Rz,
     Slider,
     Dial,
+    Wheel,
 }
 
 public enum ControlSource
@@ -137,6 +138,7 @@ public static class SourceNames
         VirtualAxis.Rz => "Rz",
         VirtualAxis.Slider => "Slider",
         VirtualAxis.Dial => "Dial",
+        VirtualAxis.Wheel => "Wheel",
         _ => axis.ToString(),
     };
 }
@@ -352,13 +354,14 @@ public sealed class AppConfig
         new() { Axis = VirtualAxis.Rz, Source = ControlSource.ThrottleRoll, Deadzone = 0.05, RangeDegrees = 35 },
         new() { Axis = VirtualAxis.Slider, Source = ControlSource.ThrottlePitch, Unipolar = true, MinDegrees = 25, MaxDegrees = -25 },
         new() { Axis = VirtualAxis.Dial, Source = ControlSource.ThrottleTrigger, Unipolar = true },
+        new() { Axis = VirtualAxis.Wheel, Source = ControlSource.StickTrigger, Unipolar = true },
     ];
 
     public static List<ButtonBinding> DefaultButtons()
     {
         ButtonSource[] sources =
         [
-            ButtonSource.StickTrigger,
+            ButtonSource.None,
             ButtonSource.StickGrip,
             ButtonSource.StickA,
             ButtonSource.StickB,
@@ -407,8 +410,9 @@ public sealed class AppConfig
 
 public sealed class OutputState
 {
-    public double[] Axes { get; } = new double[8];
-    public bool[] Unipolar { get; } = new bool[8];
+    public const int Count = 9;
+    public double[] Axes { get; } = new double[Count];
+    public bool[] Unipolar { get; } = new bool[Count];
     public bool[] Buttons { get; } = new bool[16];
     public int HatHundredths { get; set; } = -1;
     public bool StickPresent { get; set; }
@@ -423,7 +427,7 @@ public sealed class OutputState
 
 public sealed class AxisHold
 {
-    readonly double?[] _last = new double?[8];
+    readonly double?[] _last = new double?[OutputState.Count];
 
     public void Clear() => Array.Clear(_last);
 

@@ -70,11 +70,28 @@ public class MapperTests
         var stick = Hand() with { TriggerPressed = true, A = true };
         var throttle = Hand(role: "left") with { GripPressed = true };
         var output = Mapper.Map(stick, throttle, AppConfig.CreateDefault(), new AxisHold());
-        Assert.True(output.Buttons[0]);
+        Assert.False(output.Buttons[0]);
         Assert.False(output.Buttons[1]);
         Assert.True(output.Buttons[2]);
         Assert.True(output.Buttons[4] == false);
         Assert.True(output.Buttons[5]);
+    }
+
+    [Fact]
+    public void Stick_trigger_is_wheel_and_throttle_trigger_stays_dial()
+    {
+        var config = AppConfig.CreateDefault();
+        var output = Mapper.Map(
+            Hand() with { Trigger = 1, TriggerPressed = true },
+            Hand(role: "left") with { Trigger = 0.25, TriggerPressed = true },
+            config,
+            new AxisHold());
+        Assert.Equal(1, output.Axes[(int)VirtualAxis.Wheel], 3);
+        Assert.Equal(0.25, output.Axes[(int)VirtualAxis.Dial], 3);
+        Assert.False(output.Buttons[0]);
+        Assert.True(output.Buttons[4]);
+        Assert.Equal(ButtonSource.None, config.Buttons[0].Source);
+        Assert.Equal(ButtonSource.ThrottleTrigger, config.Buttons[4].Source);
     }
 
     [Fact]
@@ -132,7 +149,10 @@ public class ConfigTests
 
             var loaded = new ConfigStore(path).Load();
             Assert.Equal(StickHand.Left, loaded.StickHand);
-            Assert.Equal(8, loaded.Axes.Count);
+            Assert.Equal(OutputState.Count, loaded.Axes.Count);
+            Assert.Equal(ControlSource.StickTrigger, loaded.Axes.Single(axis => axis.Axis == VirtualAxis.Wheel).Source);
+            Assert.Equal(ControlSource.ThrottleTrigger, loaded.Axes.Single(axis => axis.Axis == VirtualAxis.Dial).Source);
+            Assert.Equal(ButtonSource.None, loaded.Buttons[0].Source);
             Assert.True(loaded.Axes[1].Invert);
             Assert.Equal(ControlSource.StickPitch, loaded.Axes[1].Source);
             Assert.Equal(16, loaded.Buttons.Count);
@@ -221,9 +241,9 @@ public class ConfigTests
         var a = rows.Single(row => row.Control == "Right A");
         Assert.Equal("0.40", pull.Seen);
         Assert.True(pull.On);
-        Assert.Equal("vJoy button 1", pull.Sends);
+        Assert.Equal("not mapped", pull.Sends);
         Assert.Equal("down", click.Seen);
-        Assert.Equal("vJoy button 1", click.Sends);
+        Assert.Equal("not mapped", click.Sends);
         Assert.Equal("Space", a.Sends);
         Assert.True(a.On);
         Assert.True(TriggerButton.Pressed(0.4, false));
